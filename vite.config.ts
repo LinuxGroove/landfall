@@ -1,3 +1,4 @@
 import { defineConfig } from 'vite';
-// Relative base so the built files load from file:// inside Electron and from any static host.
-export default defineConfig({ base: './', build: { target: 'es2022', outDir: 'dist' } });
+
+// Addresses are relative, so the built files work inside Electron and on any static host.
+export default defineConfig({ base: './', server: { port: 5200, strictPort: true }, build: { target: 'esnext', outDir: 'dist' } });

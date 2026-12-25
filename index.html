@@ -1,6 +1,31 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Landfall</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;height:100%;background:#0b0d14;color:#f3e9d2;font:16px system-ui,sans-serif}
-canvas{width:100%;height:100%;display:block}#hud{position:fixed;left:16px;top:12px;white-space:pre;opacity:.85}</style>
-</head><body><canvas id="view"></canvas><div id="hud"></div><script type="module" src="/src/main.ts"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landfall</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d14; color: #f7ecd4; font: 500 16px/1.5 system-ui, sans-serif; user-select: none }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block }
+  #over { pointer-events: none }
+  [hidden] { display: none !important }
+  #loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #0b0d14 }
+  h1 { margin: 0; font-size: 44px; line-height: 1.15 }
+  #menu { position: fixed; left: 7vw; top: 50%; transform: translateY(-50%); width: min(420px, 80vw); padding: 28px; border-radius: 20px; background: rgba(11, 13, 20, .72) }
+  #menu p { margin: 8px 0 18px; opacity: .85 }
+  #menu button { display: block; width: 100%; padding: 10px 16px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 19px; text-align: left; cursor: pointer }
+  #menu button.chosen { background: #ffb545; color: #1c1408 }
+  #hint { position: fixed; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 14px; white-space: pre; text-shadow: 0 0 5px #0b0d14, 0 0 2px #0b0d14; pointer-events: none }
+  #trouble { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); max-width: 80vw; padding: 12px 18px; border-radius: 12px; background: #6b1f1a; white-space: pre-wrap; user-select: text }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="over"></canvas>
+<div id="hint"></div>
+<div id="menu" hidden><h1 id="menu-title"></h1><p id="menu-words"></p><div id="menu-list"></div></div>
+<div id="loading"><h1>Landfall</h1><p id="loading-words">Looking for the graphics card</p></div>
+<div id="trouble" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

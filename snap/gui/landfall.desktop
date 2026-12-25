@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Landfall
+Comment=Fall from ten kilometers and land on the mark.
+Exec=landfall
+Icon=${SNAP}/meta/gui/landfall.png
+Categories=Game;Simulation;
+Keywords=lander;planet;space;precision;calm;
+StartupWMClass=landfall

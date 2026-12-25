@@ -1,0 +1,72 @@
+name: landfall
+title: Landfall
+adopt-info: landfall
+base: core26
+summary: Fall from ten kilometers and land on the mark
+description: |
+  A calm precision lander on a planet with detail all the way down to the
+  sand. You start ten kilometers up. Somewhere below is a mark. Steer,
+  thrust and put the lander down on it, scored in millimeters.
+
+  - One seamless fall, from the whole horizon to single grains
+  - A drop for every day, a practice valley, and places nobody has seen
+  - Fly freely and look at anything up close
+  - A calm camera, with no shake and no roll
+  - Plays with a controller, or a keyboard and mouse
+
+  It needs a fairly recent graphics card with about 4 GB of memory.
+icon: snap/gui/landfall.png
+grade: stable
+confinement: strict
+compression: lzo
+license: MIT
+website: https://linuxgroove.com
+source-code: https://github.com/LinuxGroove/landfall
+issues: https://github.com/LinuxGroove/landfall/issues
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  landfall:
+    # Chromium's own sandbox can't be set up inside a strict snap, whose
+    # confinement does that job. The game loads nothing from the network.
+    command: opt/landfall/landfall --no-sandbox
+    extensions: [gnome]
+    environment:
+      TMPDIR: $XDG_RUNTIME_DIR
+    plugs:
+      - audio-playback
+      - browser-support
+      - joystick
+      - shared-memory
+
+plugs:
+  # Chromium's processes talk through /dev/shm: this gives the snap its own.
+  shared-memory:
+    private: true
+
+parts:
+  landfall:
+    plugin: nil
+    source: .
+    build-snaps: [node/24/stable]
+    build-packages: [git, unzip]
+    stage-packages:
+      - libnss3
+      - libnspr4
+      - libasound2t64
+      - libpci3
+      - libpulse0
+    override-build: |
+      # The gnome extension points LD_LIBRARY_PATH at its SDK's libc, which
+      # breaks the node snap; nothing here needs it to build.
+      unset LD_LIBRARY_PATH
+      version="$(cat VERSION 2>/dev/null || tools/version.sh)"
+      craftctl set version="$(echo "$version" | cut -c1-32)"
+      npm ci
+      # npm may leave out packages' install scripts, and Electron's fetches it
+      node node_modules/electron/install.js
+      npm run build
+      tools/pack.sh "$CRAFT_PART_INSTALL/opt/landfall"
