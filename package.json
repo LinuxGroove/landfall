@@ -11,9 +11,9 @@
     "build": "tsc --noEmit && vite build",
     "test": "node --test tests/*.test.ts",
     "check": "npm run build && npm test",
-    "start": "vite build && electron .",
-    "start:dev": "electron . --dev --windowed",
-    "autotest": "vite build && electron . --autotest=build/autotest"
+    "start": "vite build && electron . --ozone-platform=x11",
+    "start:dev": "electron . --ozone-platform=x11 --dev --windowed",
+    "autotest": "vite build && electron . --ozone-platform=x11 --autotest=build/autotest"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

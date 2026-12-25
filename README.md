@@ -18,6 +18,10 @@ snapcraft pack          # the snap, on core26
 
 It needs a graphics card with subgroups, `texture-formats-tier1` and about 4 GB of memory; `--room=1` or `--room=0.5` uses less. Electron has to be 46 or newer, since mote needs Chromium 157: 45 has 156. It's pinned exactly, so every player has the same browser.
 
+On Linux the scripts and the snap ask Electron for X11 (`--ozone-platform=x11`), since its Wayland side hung at the start in the one place it was tried, a machine with no monitor.
+
+Measured on amd-halo (Radeon, RDNA 3), 2026-12-25: whole drops at a steady 60 frames a second at 1280 x 720, 3 to 4.4 ms a frame on the card, less than a second to load.
+
 ## Controls
 
 | | Keyboard and mouse | Controller |
