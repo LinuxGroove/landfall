@@ -1,0 +1,22 @@
+{
+  "name": "landfall",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fall from orbit. Land on the pebble.",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "desktop": "vite build && electron .",
+    "desktop:dev": "electron . --dev"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.60",
+    "electron": "^39.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}
