@@ -12,7 +12,7 @@ npm start               # the game, full screen (F11 changes that)
 npm run dev             # the page at http://localhost:5200, for Chrome 157 or newer
 npm run start:dev       # Electron on that page
 npm run check           # types, build and tests: run before every commit
-npm run autotest        # flies a drop by itself; report.json and pictures in build/autotest
+npm run autotest        # flies a drop by itself, off the screen; report.json and pictures in build/autotest
 snapcraft pack          # the snap, on core26
 ```
 

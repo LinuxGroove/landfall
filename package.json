@@ -13,7 +13,7 @@
     "check": "npm run build && npm test",
     "start": "vite build && electron .",
     "start:dev": "electron . --dev --windowed",
-    "autotest": "vite build && electron . --windowed --autotest=build/autotest"
+    "autotest": "vite build && electron . --autotest=build/autotest"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -166,7 +166,7 @@ async function start(): Promise<void> {
   let last = performance.now();
   let finished: Promise<unknown> = Promise.resolve();
   const loop = (now: number): void => {
-    const gap = Math.min(0.1, Math.max(0, (now - last) / 1000)), seconds = steady.next(gap);
+    const waited = Math.max(0, now - last), gap = Math.min(0.1, waited / 1000), seconds = steady.next(gap);
     last = now;
     const controls = input.read(seconds);
 
@@ -212,7 +212,7 @@ async function start(): Promise<void> {
     const shot = eye.view(place);
     planet.draw(shot, { velocity, swing: [...eye.swing], height: Math.max(0.1, clearance), question: sounder.ask(mode === 'fly' ? flying : descent.foot, velocity, drop.mark) }, gap);
     const dropping = mode !== 'fly';
-    overlay.hearFrame(gap * 1000);
+    overlay.hearFrame(waited);
     overlay.draw({
       view: shot, mark, distance: dropping ? descent.distance : mark ? length(cross(unit(flying), drop.mark)) * RADIUS : 0,
       foot: dropping && !Number.isNaN(below) ? scale(descent.up, below) : null,
@@ -221,7 +221,7 @@ async function start(): Promise<void> {
     hint.textContent = still ? '' : words(mode);
     report.mode = mode;
     report.height = dropping ? descent.height : clearance;
-    if (auto && mode === 'drop') report.frames.push({ height: descent.height, ms: gap * 1000, card: planet.cardMs });
+    if (auto && mode === 'drop') report.frames.push({ height: descent.height, ms: waited, card: planet.cardMs });
     input.settle();
     requestAnimationFrame(loop);
   };

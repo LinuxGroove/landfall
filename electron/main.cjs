@@ -5,7 +5,8 @@
  *   electron .                      play
  *   electron . --windowed           in a window
  *   electron . --dev                from `npm run dev`
- *   electron . --autotest=FOLDER    fly one drop with nobody at the controls, write report.json and pictures there, and quit
+ *   electron . --autotest=FOLDER    fly one drop with nobody at the controls, write report.json and pictures there, and quit.
+ *                                   Drawn off the screen, so a locked or blank one doesn't stop it; --onscreen opens a window
  */
 const { app, BrowserWindow, Menu, net, protocol } = require('electron');
 const fs = require('fs');
@@ -16,6 +17,7 @@ const DIST = path.join(__dirname, '..', 'dist');
 const value = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const has = (name) => process.argv.includes(`--${name}`);
 const autotest = value('autotest');
+const offscreen = Boolean(autotest) && !has('onscreen');
 
 if (process.platform === 'linux') {
   // Chromium on Linux keeps WebGPU for some cards behind these.
@@ -38,9 +40,11 @@ function serve(request) {
 function open() {
   const window = new BrowserWindow({
     width: 1280, height: 720, backgroundColor: '#0b0d14', title: 'Landfall',
+    show: !offscreen,
     fullscreen: !has('windowed') && !has('dev') && !autotest,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !autotest },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !autotest, offscreen },
   });
+  if (offscreen) window.webContents.setFrameRate(Number(value('fps')) || 60);
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.on('before-input-event', (event, key) => {
@@ -57,12 +61,20 @@ function open() {
 async function test(window, folder) {
   fs.mkdirSync(folder, { recursive: true });
   const heights = [9000, 3000, 1000, 300, 100, 30, 10, 3, 1, 0.3, 0.1];
-  const shoot = async (name) => fs.writeFileSync(path.join(folder, `${name}.jpg`), (await window.webContents.capturePage()).toJPEG(88));
+  // A page nobody shows may never answer, and the report has to be written all the same.
+  const within = (promise, ms) => Promise.race([promise, new Promise((r) => setTimeout(r, ms, null))]).catch(() => null);
+  const ask = (code) => within(window.webContents.executeJavaScript(code), 5000);
+  const missed = [];
+  const shoot = async (name) => {
+    const picture = await within(window.webContents.capturePage(), 5000);
+    if (picture && !picture.isEmpty()) fs.writeFileSync(path.join(folder, `${name}.jpg`), picture.toJPEG(88));
+    else missed.push(name);
+  };
   const began = Date.now();
   let report = null;
-  while (Date.now() - began < 8 * 60000) {
+  while (Date.now() - began < 5 * 60000) {
     await new Promise((r) => setTimeout(r, 100));
-    report = await window.webContents.executeJavaScript('window.landfall ? { ...window.landfall, frames: null } : null').catch(() => null);
+    report = await ask('window.landfall ? { ...window.landfall, frames: null } : null');
     if (!report) continue;
     if (report.mode === 'drop' && report.height < heights[0]) {
       let height;
@@ -72,16 +84,16 @@ async function test(window, folder) {
     if (report.done) break;
   }
   await shoot('end');
-  const frames = (await window.webContents.executeJavaScript('window.landfall.frames').catch(() => [])) ?? [];
+  const frames = (await ask('window.landfall.frames')) ?? [];
   const share = (list, p) => (list.length ? list.sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * p))] : null);
   const bands = [[3000, Infinity], [300, 3000], [30, 300], [3, 30], [0, 3]].map(([from, to]) => {
     const here = frames.filter((f) => f.height >= from && f.height < to);
     return { from, to: to === Infinity ? null : to, frames: here.length, median: share(here.map((f) => f.ms), 0.5), p95: share(here.map((f) => f.ms), 0.95), worst: share(here.map((f) => f.ms), 1), card: share(here.map((f) => f.card), 0.5) };
   });
-  const out = { ...report, frames: undefined, chrome: process.versions.chrome, electron: process.versions.electron, size: window.getContentSize(), bands };
+  const out = { ...report, frames: undefined, chrome: process.versions.chrome, electron: process.versions.electron, size: window.getContentSize(), offscreen, seconds: (Date.now() - began) / 1000, missed, bands };
   fs.writeFileSync(path.join(folder, 'report.json'), `${JSON.stringify(out, null, 2)}\n`);
   console.log(JSON.stringify(out, null, 2));
-  app.exit(report?.done && report.result && report.errors.length === 0 ? 0 : 1);
+  app.exit(report?.done && report.result && report.errors.length === 0 && missed.length === 0 ? 0 : 1);
 }
 
 void app.whenReady().then(() => {
