@@ -1,0 +1,8 @@
+#!/bin/sh
+# Starts the game.
+#
+# Chromium's own sandbox can't be set up inside a strict snap, whose
+# confinement does that job; the game loads nothing from the network. X11
+# (Xwayland on Wayland desktops) because Electron 46's beta hung at the start
+# on Wayland on a machine with no monitor. A flag given by hand wins.
+exec "$SNAP/opt/landfall/landfall" --no-sandbox --ozone-platform=x11 "$@"

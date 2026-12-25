@@ -20,7 +20,9 @@ It needs a graphics card with subgroups, `texture-formats-tier1` and about 4 GB 
 
 On Linux the scripts and the snap ask Electron for X11 (`--ozone-platform=x11`), since its Wayland side hung at the start in the one place it was tried, a machine with no monitor.
 
-Measured on amd-halo (Radeon, RDNA 3), 2026-12-25: whole drops at a steady 60 frames a second at 1280 x 720, 3 to 4.4 ms a frame on the card, less than a second to load.
+Measured on amd-halo (Radeon, RDNA 3), 2026-12-25: whole drops at a steady 60 frames a second. At most 4.4 ms a frame on the card at 720p, 6.7 at 1080p and 10.3 at 1440p, and less than a second to load. The snap does the same.
+
+Until the store connects it by itself, a controller in the snap needs `sudo snap connect landfall:joystick`.
 
 ## Controls
 

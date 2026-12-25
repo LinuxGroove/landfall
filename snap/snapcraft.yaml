@@ -30,12 +30,7 @@ platforms:
 
 apps:
   landfall:
-    # Chromium's own sandbox can't be set up inside a strict snap, whose
-    # confinement does that job. The game loads nothing from the network.
-    # X11 (Xwayland on Wayland desktops): with Electron 46's beta on Wayland the
-    # game hung at the start on a Radeon with no monitor. Try Wayland again
-    # with a monitor, and with each new Electron.
-    command: opt/landfall/landfall --no-sandbox --ozone-platform=x11
+    command: bin/launch-landfall
     extensions: [gnome]
     environment:
       TMPDIR: $XDG_RUNTIME_DIR
@@ -72,4 +67,5 @@ parts:
       # npm may leave out packages' install scripts, and Electron's fetches it
       node node_modules/electron/install.js
       npm run build
+      install -D -m 0755 snap/local/landfall "$CRAFT_PART_INSTALL/bin/launch-landfall"
       tools/pack.sh "$CRAFT_PART_INSTALL/opt/landfall"
